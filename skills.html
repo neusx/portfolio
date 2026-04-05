@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Beceriler — Ömer Yüksel</title>
+  <meta name="description" content="Ömer Yüksel'in frontend geliştirme becerileri ve teknoloji yetkinlikleri."/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 4rem;
+    }
+
+    .skill-category {
+      padding: 2rem;
+    }
+
+    .skill-cat-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .skill-cat-icon {
+      width: 42px; height: 42px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .skill-cat-icon.purple { background: rgba(124,58,237,0.12); border: 1px solid rgba(124,58,237,0.25); }
+    .skill-cat-icon.cyan { background: rgba(34,211,238,0.1); border: 1px solid rgba(34,211,238,0.2); }
+    .skill-cat-icon.pink { background: rgba(244,114,182,0.1); border: 1px solid rgba(244,114,182,0.2); }
+    .skill-cat-icon.green { background: rgba(74,222,128,0.1); border: 1px solid rgba(74,222,128,0.2); }
+
+    .skill-cat-name {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .skill-cat-count {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Skill bars */
+    .skill-list { display: flex; flex-direction: column; gap: 1rem; }
+
+    .skill-item { display: flex; flex-direction: column; }
+
+    .skill-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.4rem;
+    }
+
+    .skill-name {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .skill-pct {
+      font-size: 0.78rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-muted);
+    }
+
+    .skill-bar {
+      height: 4px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .skill-fill {
+      height: 100%;
+      border-radius: 2px;
+      width: 0;
+      transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .skill-fill.purple { background: linear-gradient(90deg, var(--purple), var(--purple-l)); box-shadow: 0 0 8px var(--purple-glow); }
+    .skill-fill.cyan { background: linear-gradient(90deg, var(--cyan), var(--cyan-l)); box-shadow: 0 0 8px var(--cyan-glow); }
+    .skill-fill.pink { background: linear-gradient(90deg, #ec4899, #f9a8d4); box-shadow: 0 0 8px rgba(244,114,182,0.3); }
+    .skill-fill.green { background: linear-gradient(90deg, #22c55e, var(--green)); box-shadow: 0 0 8px rgba(74,222,128,0.3); }
+
+    /* Tech tags cloud */
+    .tags-section { margin-top: 1rem; }
+
+    .tags-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      color: var(--cyan-l);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .tags-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+
+    .tech-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 1rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+      cursor: default;
+      transition: var(--t);
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .tech-tag:hover {
+      background: rgba(124,58,237,0.1);
+      border-color: var(--border-h);
+      color: var(--purple-l);
+      transform: translateY(-2px);
+    }
+
+    /* Learning section */
+    .learning-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .learning-card {
+      padding: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .learning-icon { font-size: 1.5rem; }
+
+    .learning-name {
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .learning-status {
+      font-size: 0.75rem;
+      color: var(--cyan);
+      font-family: 'JetBrains Mono', monospace;
+    }
+  </style>
+</head>
+<body data-page="skills">
+  <canvas id="canvas"></canvas>
+  <nav class="navbar" id="navbar">
+    <a href="index.html" class="nav-logo">ÖY</a>
+    <ul class="nav-links"></ul>
+    <button class="hamburger" aria-label="Menü"><span></span><span></span><span></span></button>
+  </nav>
+
+  <main>
+    <div class="section">
+      <div class="section-badge">Beceriler</div>
+      <h1 class="section-title fade-up">Teknoloji<br/>yetkinliklerim</h1>
+      <p class="section-subtitle fade-up delay-1">Frontend geliştirmede kullandığım araçlar ve teknolojiler.</p>
+
+      <div class="skills-grid">
+        <!-- Frontend Temeller -->
+        <div class="glass-card skill-category fade-up delay-1">
+          <div class="skill-cat-header">
+            <div class="skill-cat-icon purple">⚡</div>
+            <div>
+              <div class="skill-cat-name">Frontend Temeller</div>
+              <div class="skill-cat-count">core technologies</div>
+            </div>
+          </div>
+          <div class="skill-list">
+            <div class="skill-item">
+              <div class="skill-header"><span class="skill-name">HTML5</span><span class="skill-pct">95%</span></div>
+              <div class="skill-bar"><div class="skill-fill purple" data-pct="95"></div></div>
+            </div>
+            <div class="skill-item">
+              <div class="skill-header"><span class="skill-name">CSS3 / SASS</span><span class="skill-pct">90%</span></div>
+              <div class="skill-bar"><div class="skill-fill purple" data-pct="90"></div></div>
+            </div>
+            <div class="skill-item">
+              <div class="skill-header"><span class="skill-name">JavaScript (ES6+)</span><span class="skill-pct">85%</span></div>
+              <div class="skill-bar"><div class="skill-fill purple" data-pct="85"></div></div>
+            </div>
+            <div class="skill-item">
+              <div class="skill-header"><span class="skill-name">TypeScript</span><span class="skill-pct">65%</span></div>
+              <div class="skill-bar"><div class="skill-fill purple" data-pct="65"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Frameworks -->
+        <div class="glass-card skill-category fade-up delay-2">
+          <div class="skill-cat-header">
+            <div class="skill-cat-icon cyan">🚀</div>
+            <div>
+              <div class="skill-cat-name">Framework & Kütüphaneler</div>
+              <div class="skill-cat-count">frameworks & libraries</div>
+            </div>
+          </div>
+          <div class="skill-list">
+            <div class="skill-item">
+              <div class="skill-header"><span class="skill-name">React.js</span><span class="skill-pct">80%</span></div>
+              <div class="skill-bar"><div class="skill-fill cyan" data-pct="80"></div></div>
+            </div>
+            <div class="skill-item">
+              <div class="skill-header"><span class="skill-name">Responsive Design</span><span class="skill-pct">90%</span></div>
+              <div class="skill-bar"><div class="skill-fill cyan" data-pct="90"></div></div>
+            </div>
+            <div class="skill-item">
+              <div class="skill-header"><span class="skill-name">REST API</span><span class="skill-pct">75%</span></div>
+              <div class="skill-bar"><div class="skill-fill cyan" data-pct="75"></div></div>
+            </div>
+            <div class="skill-item">
+              <div class="skill-header"><span class="skill-name">Bootstrap / Tailwind</span><span class="skill-pct">70%</span></div>
+              <div class="skill-bar"><div class="skill-fill cyan" data-pct="70"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Araçlar -->
+        <div class="glass-card skill-category fade-up delay-3">
+          <div class="skill-cat-header">
+            <div class="skill-cat-icon pink">🛠️</div>
+            <div>
+              <div class="skill-cat-name">Araçlar & Workflow</div>
+              <div class="skill-cat-count">tools & workflow</div>
+            </div>
+          </div>
+          <div class="skill-list">
+            <div class="skill-item">
+              <div class="skill-header"><span class="skill-name">Git / GitHub</span><span class="skill-pct">85%</span></div>
+              <div class="skill-bar"><div class="skill-fill pink" data-pct="85"></div></div>
+            </div>
+            <div class="skill-item">
+              <div class="skill-header"><span class="skill-name">Figma</span><span class="skill-pct">75%</span></div>
+              <div class="skill-bar"><div class="skill-fill pink" data-pct="75"></div></div>
+            </div>
+            <div class="skill-item">
+              <div class="skill-header"><span class="skill-name">VS Code</span><span class="skill-pct">95%</span></div>
+              <div class="skill-bar"><div class="skill-fill pink" data-pct="95"></div></div>
+            </div>
+            <div class="skill-item">
+              <div class="skill-header"><span class="skill-name">NPM / Vite</span><span class="skill-pct">70%</span></div>
+              <div class="skill-bar"><div class="skill-fill pink" data-pct="70"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Soft Skills -->
+        <div class="glass-card skill-category fade-up delay-4">
+          <div class="skill-cat-header">
+            <div class="skill-cat-icon green">✨</div>
+            <div>
+              <div class="skill-cat-name">Soft Skills</div>
+              <div class="skill-cat-count">personal attributes</div>
+            </div>
+          </div>
+          <div class="skill-list">
+            <div class="skill-item">
+              <div class="skill-header"><span class="skill-name">Problem Çözme</span><span class="skill-pct">90%</span></div>
+              <div class="skill-bar"><div class="skill-fill green" data-pct="90"></div></div>
+            </div>
+            <div class="skill-item">
+              <div class="skill-header"><span class="skill-name">Takım Çalışması</span><span class="skill-pct">85%</span></div>
+              <div class="skill-bar"><div class="skill-fill green" data-pct="85"></div></div>
+            </div>
+            <div class="skill-item">
+              <div class="skill-header"><span class="skill-name">Öğrenme İsteği</span><span class="skill-pct">99%</span></div>
+              <div class="skill-bar"><div class="skill-fill green" data-pct="99"></div></div>
+            </div>
+            <div class="skill-item">
+              <div class="skill-header"><span class="skill-name">Dikkat & Özen</span><span class="skill-pct">88%</span></div>
+              <div class="skill-bar"><div class="skill-fill green" data-pct="88"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tech cloud -->
+      <div class="tags-section fade-up">
+        <div class="tags-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          Teknoloji Yığını
+        </div>
+        <div class="tags-cloud" id="tags-cloud">
+          <!-- Loaded from storage -->
+        </div>
+      </div>
+
+      <!-- Currently learning -->
+      <div class="neon-divider" style="margin:3rem 0;"></div>
+      <div class="section-badge fade-up">Şu an öğreniyorum</div>
+      <div class="learning-grid fade-up">
+        <div class="glass-card learning-card">
+          <span class="learning-icon">⚛️</span>
+          <div>
+            <div class="learning-name">Next.js</div>
+            <div class="learning-status">▶ aktif</div>
+          </div>
+        </div>
+        <div class="glass-card learning-card">
+          <span class="learning-icon">🟦</span>
+          <div>
+            <div class="learning-name">TypeScript</div>
+            <div class="learning-status">▶ aktif</div>
+          </div>
+        </div>
+        <div class="glass-card learning-card">
+          <span class="learning-icon">🎨</span>
+          <div>
+            <div class="learning-name">Framer Motion</div>
+            <div class="learning-status">▶ aktif</div>
+          </div>
+        </div>
+        <div class="glass-card learning-card">
+          <span class="learning-icon">🗄️</span>
+          <div>
+            <div class="learning-name">Node.js</div>
+            <div class="learning-status">yakında</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-links">
+      <a href="index.html">Ana Sayfa</a>
+      <a href="about.html">Hakkımda</a>
+      <a href="projects.html">Projeler</a>
+      <a href="contact.html">İletişim</a>
+    </div>
+    <p>Designed & Developed by <a href="#">Ömer Yüksel</a> · <a href="admin.html" style="color:var(--text-dim);font-size:0.78rem;">⚙</a></p>
+  </footer>
+
+  <script src="js/storage.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Skill bars animation
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.querySelectorAll('.skill-fill').forEach(fill => {
+              const pct = fill.dataset.pct;
+              setTimeout(() => { fill.style.width = pct + '%'; }, 300);
+            });
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.2 });
+      document.querySelectorAll('.skill-category').forEach(el => observer.observe(el));
+
+      // Tech tags from storage
+      const bio = Storage.getBio();
+      const cloud = document.getElementById('tags-cloud');
+      if (cloud && bio.skills) {
+        cloud.innerHTML = bio.skills.map(skill => {
+          const d = document.createElement('div');
+          d.textContent = skill;
+          return `<span class="tech-tag">${d.innerHTML}</span>`;
+        }).join('');
+      }
+    });
+  </script>
+</body>
+</html>

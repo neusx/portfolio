@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hakkımda — Ömer Yüksel</title>
+  <meta name="description" content="Ömer Yüksel hakkında. ESTÜ Bilgisayar Programcılığı öğrencisi, Frontend Developer."/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 3rem;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .about-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Profile Card */
+    .profile-card {
+      padding: 2.5rem;
+      text-align: center;
+      position: sticky;
+      top: 90px;
+    }
+
+    .avatar-wrap {
+      position: relative;
+      width: 130px;
+      height: 130px;
+      margin: 0 auto 1.5rem;
+    }
+
+    .avatar {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--purple), var(--cyan));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      font-weight: 900;
+      color: white;
+      font-family: 'JetBrains Mono', monospace;
+      position: relative;
+      z-index: 1;
+    }
+
+    .avatar-ring {
+      position: absolute;
+      inset: -5px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      background: linear-gradient(var(--bg), var(--bg)) padding-box,
+                  linear-gradient(135deg, var(--purple), var(--cyan)) border-box;
+      animation: spin 8s linear infinite;
+    }
+
+    .avatar-ring::before {
+      content: '';
+      position: absolute;
+      top: -4px; left: 40%;
+      width: 10px; height: 10px;
+      background: var(--cyan);
+      border-radius: 50%;
+      box-shadow: 0 0 12px var(--cyan);
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .profile-name {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.35rem;
+    }
+
+    .profile-role {
+      color: var(--purple-l);
+      font-size: 0.9rem;
+      font-family: 'JetBrains Mono', monospace;
+      margin-bottom: 1.25rem;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.9rem;
+      background: rgba(74, 222, 128, 0.08);
+      border: 1px solid rgba(74, 222, 128, 0.25);
+      border-radius: 100px;
+      color: var(--green);
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 1.75rem;
+    }
+
+    .status-badge::before {
+      content: '';
+      width: 7px; height: 7px;
+      background: var(--green);
+      border-radius: 50%;
+      animation: pulse-dot 2s infinite;
+      box-shadow: 0 0 6px var(--green);
+    }
+
+    .profile-info-list {
+      text-align: left;
+      list-style: none;
+      border-top: 1px solid var(--border);
+      padding-top: 1.25rem;
+    }
+
+    .profile-info-list li {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.6rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .profile-info-list li strong {
+      color: var(--text);
+      font-weight: 600;
+      min-width: 70px;
+      font-size: 0.8rem;
+    }
+
+    .info-icon {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      background: rgba(124, 58, 237, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--purple-l);
+    }
+
+    /* Right content */
+    .about-text h2 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .about-text p {
+      color: var(--text-muted);
+      line-height: 1.85;
+      margin-bottom: 1.25rem;
+      font-size: 0.975rem;
+    }
+
+    /* Education */
+    .education-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin: 2rem 0 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: var(--cyan-l);
+    }
+
+    .edu-card {
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      border-left: 3px solid var(--purple);
+      background: var(--card);
+      border-radius: 0 12px 12px 0;
+      backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      transition: var(--t);
+    }
+
+    .edu-card:hover {
+      border-left-color: var(--cyan);
+      transform: translateX(4px);
+    }
+
+    .edu-degree {
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .edu-school {
+      color: var(--purple-l);
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .edu-years {
+      color: var(--text-dim);
+      font-size: 0.8rem;
+    }
+
+    /* Interests */
+    .interests-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .interest-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.75rem 1rem;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      transition: var(--t);
+    }
+
+    .interest-item:hover {
+      border-color: var(--border-h);
+      color: var(--text);
+      background: rgba(124,58,237,0.05);
+    }
+
+    .interest-item span { font-size: 1.1rem; }
+  </style>
+</head>
+<body data-page="about">
+  <canvas id="canvas"></canvas>
+  <nav class="navbar" id="navbar">
+    <a href="index.html" class="nav-logo">ÖY</a>
+    <ul class="nav-links"></ul>
+    <button class="hamburger" aria-label="Menü"><span></span><span></span><span></span></button>
+  </nav>
+
+  <main>
+    <div class="section">
+      <div class="section-badge">Hakkımda</div>
+      <h1 class="section-title fade-up">Kim olduğumu<br/>öğren</h1>
+      <p class="section-subtitle fade-up delay-1">Kod yazan, tasarım düşünen, sürekli öğrenen biriyim.</p>
+
+      <div class="about-grid">
+        <!-- Sol: Profil kartı -->
+        <div class="profile-card glass-card fade-up delay-1">
+          <div class="avatar-wrap">
+            <div class="avatar">ÖY</div>
+            <div class="avatar-ring"></div>
+          </div>
+          <div class="profile-name">Ömer Yüksel</div>
+          <div class="profile-role" id="prof-role">Frontend Developer</div>
+          <div class="status-badge" id="prof-status">Müsait — Çalışmaya açık</div>
+          <ul class="profile-info-list">
+            <li>
+              <div class="info-icon">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              </div>
+              <strong>Konum</strong>
+              <span id="info-location">Eskişehir, TR</span>
+            </li>
+            <li>
+              <div class="info-icon">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.42a2 2 0 0 1 2-2.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              </div>
+              <strong>İletişim</strong>
+              <span id="info-email">omer@example.com</span>
+            </li>
+            <li>
+              <div class="info-icon">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
+              </div>
+              <strong>Deneyim</strong>
+              <span id="info-exp">2+ Yıl</span>
+            </li>
+            <li>
+              <div class="info-icon">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              </div>
+              <strong>Projeler</strong>
+              <span id="info-projects">15+</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Sağ: Detaylar -->
+        <div>
+          <div class="about-text fade-up delay-2">
+            <h2>Merhaba, ben Ömer 👋</h2>
+            <p id="bio-text">Merhaba! Ben Ömer. Eskişehir Teknik Üniversitesi Bilgisayar Programcılığı öğrencisiyim. Kullanıcı deneyimini ön planda tutan, temiz ve performanslı arayüzler geliştirmeye tutkuyla bağlıyım.</p>
+            <p>Modern web teknolojileri ile yaratıcı projeler üretmekten keyif alıyorum. Her projede kod kalitesi, erişilebilirlik ve performansı birlikte gözetmeye özen gösteriyorum.</p>
+          </div>
+
+          <div class="education-title fade-up delay-3">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            Eğitim
+          </div>
+
+          <div class="edu-card fade-up delay-3">
+            <div class="edu-degree">Bilgisayar Programcılığı (Ön Lisans)</div>
+            <div class="edu-school">Eskişehir Teknik Üniversitesi (ESTÜ)</div>
+            <div class="edu-years">2022 – Devam ediyor</div>
+          </div>
+
+          <div class="education-title fade-up delay-4" style="color:var(--purple-l);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            İlgi Alanları
+          </div>
+
+          <div class="interests-grid fade-up delay-4">
+            <div class="interest-item"><span>⚡</span> UI/UX Design</div>
+            <div class="interest-item"><span>🎮</span> Web Animasyonları</div>
+            <div class="interest-item"><span>🚀</span> Performans Optimizasyonu</div>
+            <div class="interest-item"><span>🎨</span> Figma & Prototyping</div>
+            <div class="interest-item"><span>📱</span> Mobil-First Tasarım</div>
+            <div class="interest-item"><span>🌐</span> Açık Kaynak</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-links">
+      <a href="index.html">Ana Sayfa</a>
+      <a href="skills.html">Beceriler</a>
+      <a href="projects.html">Projeler</a>
+      <a href="contact.html">İletişim</a>
+    </div>
+    <p>Designed & Developed by <a href="#">Ömer Yüksel</a> · <a href="admin.html" style="color:var(--text-dim);font-size:0.78rem;">⚙</a></p>
+  </footer>
+
+  <script src="js/storage.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const bio = Storage.getBio();
+      const contact = Storage.getContact();
+      const projects = Storage.getProjects();
+
+      const roleEl = document.getElementById('prof-role');
+      const statusEl = document.getElementById('prof-status');
+      const bioEl = document.getElementById('bio-text');
+      const emailEl = document.getElementById('info-email');
+      const locationEl = document.getElementById('info-location');
+      const expEl = document.getElementById('info-exp');
+      const projEl = document.getElementById('info-projects');
+
+      if (roleEl) roleEl.textContent = bio.headline || 'Frontend Developer';
+      if (bioEl) bioEl.textContent = bio.bio || '';
+      if (expEl) expEl.textContent = bio.experience || '2+ Yıl';
+      if (projEl) projEl.textContent = bio.projects_count || projects.length + '+';
+      if (emailEl) emailEl.textContent = contact.email || 'omer@example.com';
+      if (locationEl) locationEl.textContent = contact.location || 'Eskişehir, TR';
+      if (statusEl) {
+        if (contact.available) {
+          statusEl.style.display = 'inline-flex';
+        } else {
+          statusEl.style.background = 'rgba(239,68,68,0.08)';
+          statusEl.style.borderColor = 'rgba(239,68,68,0.25)';
+          statusEl.style.color = '#f87171';
+          statusEl.textContent = 'Şu an müsait değil';
+        }
+      }
+    });
+  </script>
+</body>
+</html>

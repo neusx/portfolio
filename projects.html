@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Projeler — Ömer Yüksel</title>
+  <meta name="description" content="Ömer Yüksel'in frontend geliştirme projeleri."/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    /* Filter tabs */
+    .filter-bar {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 2.5rem;
+    }
+
+    .filter-btn {
+      padding: 0.45rem 1.1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--t);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--border-h);
+      color: var(--text);
+    }
+
+    .filter-btn.active {
+      background: rgba(124,58,237,0.12);
+      border-color: var(--border-h);
+      color: var(--purple-l);
+    }
+
+    /* Projects grid */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .project-card {
+      padding: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .project-card.featured::before {
+      content: '⭐ Featured';
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 0.2rem 0.6rem;
+      background: rgba(245,158,11,0.1);
+      border: 1px solid rgba(245,158,11,0.3);
+      border-radius: 100px;
+      color: #fbbf24;
+      z-index: 2;
+    }
+
+    .project-header {
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .project-header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0.12;
+    }
+
+    .project-header.purple { background: linear-gradient(135deg, rgba(124,58,237,0.15), rgba(124,58,237,0.05)); }
+    .project-header.purple::before { background: var(--purple); }
+    .project-header.cyan { background: linear-gradient(135deg, rgba(34,211,238,0.12), rgba(34,211,238,0.03)); }
+    .project-header.cyan::before { background: var(--cyan); }
+    .project-header.pink { background: linear-gradient(135deg, rgba(244,114,182,0.12), rgba(244,114,182,0.03)); }
+    .project-header.pink::before { background: var(--pink); }
+    .project-header.green { background: linear-gradient(135deg, rgba(74,222,128,0.1), rgba(74,222,128,0.02)); }
+    .project-header.green::before { background: var(--green); }
+
+    .project-body {
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 0.75rem;
+    }
+
+    .project-year {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+
+    .project-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+    }
+
+    .project-desc {
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      line-height: 1.7;
+      flex: 1;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .project-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .project-footer {
+      display: flex;
+      gap: 0.75rem;
+      padding: 1rem 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .project-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.4rem 0.9rem;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: var(--t);
+    }
+
+    .project-link.github {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .project-link.github:hover {
+      background: rgba(255,255,255,0.08);
+      border-color: var(--border-h);
+      color: var(--text);
+    }
+
+    .project-link.demo {
+      background: rgba(34,211,238,0.08);
+      border: 1px solid rgba(34,211,238,0.2);
+      color: var(--cyan);
+    }
+
+    .project-link.demo:hover {
+      background: rgba(34,211,238,0.15);
+      box-shadow: 0 0 16px rgba(34,211,238,0.2);
+    }
+
+    /* Empty state */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 5rem 2rem;
+      color: var(--text-muted);
+    }
+
+    .empty-state .empty-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+
+    .empty-state h3 {
+      font-size: 1.2rem;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+
+    /* Count badge */
+    .count-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: rgba(124,58,237,0.12);
+      border: 1px solid rgba(124,58,237,0.25);
+      color: var(--purple-l);
+      font-size: 0.75rem;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+    }
+  </style>
+</head>
+<body data-page="projects">
+  <canvas id="canvas"></canvas>
+  <nav class="navbar" id="navbar">
+    <a href="index.html" class="nav-logo">ÖY</a>
+    <ul class="nav-links"></ul>
+    <button class="hamburger" aria-label="Menü"><span></span><span></span><span></span></button>
+  </nav>
+
+  <main>
+    <div class="section">
+      <div class="section-badge">Projeler</div>
+      <h1 class="section-title fade-up">Yaptıklarım &<br/>ürettiklerim</h1>
+      <p class="section-subtitle fade-up delay-1">Portfolyomdaki seçilmiş projeler. <span id="total-badge" class="count-badge">0</span></p>
+
+      <!-- Filter -->
+      <div class="filter-bar fade-up delay-2" id="filter-bar">
+        <button class="filter-btn active" data-cat="all">Tümü</button>
+        <button class="filter-btn" data-cat="web">Web</button>
+        <button class="filter-btn" data-cat="app">Uygulama</button>
+        <button class="filter-btn" data-cat="design">Tasarım</button>
+        <button class="filter-btn" data-cat="other">Diğer</button>
+      </div>
+
+      <!-- Grid -->
+      <div class="projects-grid" id="projects-grid">
+        <!-- Loaded dynamically -->
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-links">
+      <a href="index.html">Ana Sayfa</a>
+      <a href="about.html">Hakkımda</a>
+      <a href="skills.html">Beceriler</a>
+      <a href="contact.html">İletişim</a>
+    </div>
+    <p>Designed & Developed by <a href="#">Ömer Yüksel</a> · <a href="admin.html" style="color:var(--text-dim);font-size:0.78rem;">⚙</a></p>
+  </footer>
+
+  <script src="js/storage.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    const EMOJIS = {
+      web: '🌐', app: '📱', design: '🎨', other: '🔧'
+    };
+
+    // ── XSS: Kullanıcı verisini güvenli hale getir ──
+    function esc(str) {
+      const d = document.createElement('div');
+      d.textContent = String(str || '');
+      return d.innerHTML;
+    }
+
+    // ── URL Sanitize: sadece http/https'e izin ver ──
+    function safeUrl(url) {
+      try {
+        const u = new URL(url);
+        return (u.protocol === 'http:' || u.protocol === 'https:') ? url : '#';
+      } catch { return '#'; }
+    }
+
+    function getTagClass(i) {
+      const cls = ['tag-purple','tag-cyan','tag-pink','tag-green'];
+      return cls[i % cls.length];
+    }
+
+    function renderProjects(filter = 'all') {
+      const projects = Storage.getProjects();
+      const grid = document.getElementById('projects-grid');
+      const badge = document.getElementById('total-badge');
+
+      const filtered = filter === 'all' ? projects : projects.filter(p => p.category === filter);
+      if (badge) badge.textContent = projects.length;
+
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">📁</div>
+            <h3>Henüz proje yok</h3>
+            <p>Bu kategoride proje bulunmuyor.</p>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const color = ['purple','cyan','pink','green'].includes(p.color) ? p.color : 'purple';
+        const emoji = esc(p.emoji || EMOJIS[p.category] || '💻');
+        const tags = (p.tags || []).map((t, i) => `<span class="tag ${getTagClass(i)}">${esc(t)}</span>`).join('');
+        const gh = p.github ? safeUrl(p.github) : '';
+        const dm = p.demo ? safeUrl(p.demo) : '';
+        const githubLink = gh && gh !== '#' ? `<a href="${gh}" target="_blank" rel="noopener noreferrer" class="project-link github"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>GitHub</a>` : '';
+        const demoLink = dm && dm !== '#' ? `<a href="${dm}" target="_blank" rel="noopener noreferrer" class="project-link demo"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>Demo</a>` : '';
+        return `
+          <div class="glass-card project-card ${p.featured ? 'featured' : ''} fade-up">
+            <div class="project-header ${color}">${emoji}</div>
+            <div class="project-body">
+              <div class="project-year">${esc(p.year || '2024')} · ${esc(p.category || 'web')}</div>
+              <div class="project-title">${esc(p.title)}</div>
+              <div class="project-desc">${esc(p.description)}</div>
+              <div class="project-tags">${tags}</div>
+            </div>
+            ${(githubLink || demoLink) ? `<div class="project-footer">${githubLink}${demoLink}</div>` : ''}
+          </div>`;
+      }).join('');
+
+      // Re-trigger animations
+      initScrollAnimations();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderProjects();
+
+      // Filter buttons
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderProjects(btn.dataset.cat);
+        });
+      });
+    });
+  </script>
+</body>
+</html>

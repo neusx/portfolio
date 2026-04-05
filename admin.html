@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Panel — Ömer Yüksel</title>
+  <meta name="robots" content="noindex,nofollow"/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    /* Login screen */
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .login-card {
+      width: 100%; max-width: 420px;
+      padding: 2.5rem;
+      text-align: center;
+    }
+
+    .login-logo {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 2.5rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--purple-l), var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+    }
+
+    .login-subtitle { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 2rem; }
+
+    .login-lock {
+      font-size: 2.5rem;
+      margin-bottom: 1.5rem;
+      display: block;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+    /* Admin layout */
+    .admin-layout { display: none; }
+
+    .admin-header {
+      background: rgba(5,5,15,0.9);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+    }
+
+    .admin-logo {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 1.1rem;
+      background: linear-gradient(135deg, var(--purple-l), var(--cyan));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+
+    .admin-header-right { display: flex; align-items: center; gap: 1rem; }
+    .admin-user { font-size: 0.82rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+
+    .admin-body { display: grid; grid-template-columns: 220px 1fr; min-height: calc(100vh - 60px); }
+
+    .admin-sidebar {
+      border-right: 1px solid var(--border);
+      padding: 1.5rem 1rem;
+      background: rgba(5,5,15,0.5);
+    }
+
+    .sidebar-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 0 0.5rem;
+      margin-bottom: 0.75rem;
+      margin-top: 1.5rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .sidebar-label:first-child { margin-top: 0; }
+
+    .sidebar-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.7rem 0.9rem;
+      border-radius: 10px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      transition: var(--t);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .sidebar-btn:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+    .sidebar-btn.active { background: rgba(124,58,237,0.12); border: 1px solid rgba(124,58,237,0.2); color: var(--purple-l); }
+
+    .sidebar-btn span { font-size: 1rem; }
+
+    .admin-content { padding: 2rem; overflow-y: auto; }
+
+    /* Panels */
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .panel-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+
+    .panel-subtitle { color: var(--text-muted); font-size: 0.875rem; margin-bottom: 2rem; }
+
+    /* Table */
+    .projects-table { overflow-x: auto; border-radius: 14px; border: 1px solid var(--border); }
+
+    table { width: 100%; border-collapse: collapse; }
+
+    thead th {
+      padding: 0.85rem 1.25rem;
+      text-align: left;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-family: 'JetBrains Mono', monospace;
+      background: rgba(255,255,255,0.02);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: var(--t);
+    }
+
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+    tbody td {
+      padding: 1rem 1.25rem;
+      font-size: 0.875rem;
+      color: var(--text);
+      vertical-align: middle;
+    }
+
+    .td-muted { color: var(--text-muted); font-size: 0.8rem; }
+    .td-title { font-weight: 600; }
+
+    .action-btns { display: flex; gap: 0.5rem; }
+
+    .btn-sm {
+      padding: 0.35rem 0.75rem;
+      font-size: 0.75rem;
+      border-radius: 7px;
+    }
+
+    /* Stats grid */
+    .stats-mini {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-mini-card {
+      padding: 1.25rem;
+      border-radius: 12px;
+    }
+
+    .stat-mini-num {
+      font-size: 2rem;
+      font-weight: 900;
+      font-family: 'JetBrains Mono', monospace;
+      background: linear-gradient(135deg, var(--purple-l), var(--cyan));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      line-height: 1;
+      margin-bottom: 0.35rem;
+    }
+
+    .stat-mini-label { font-size: 0.8rem; color: var(--text-muted); }
+
+    /* Contact form in admin */
+    .contact-admin { max-width: 600px; }
+
+    /* Password change */
+    .pw-card { max-width: 440px; }
+
+    /* Tab-style pill inside panels */
+    .add-btn-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem; }
+
+    /* Featured badge */
+    .badge-feat {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 5px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: rgba(245,158,11,0.1);
+      border: 1px solid rgba(245,158,11,0.3);
+      color: #fbbf24;
+    }
+
+    /* Toggle */
+    .toggle-wrap { display: flex; align-items: center; gap: 0.75rem; }
+
+    .toggle {
+      position: relative;
+      width: 44px; height: 24px;
+    }
+
+    .toggle input { opacity: 0; width: 0; height: 0; }
+
+    .toggle-slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      transition: var(--t);
+    }
+
+    .toggle-slider::before {
+      content: '';
+      position: absolute;
+      width: 16px; height: 16px;
+      left: 3px; bottom: 3px;
+      background: var(--text-muted);
+      border-radius: 50%;
+      transition: var(--t);
+    }
+
+    input:checked + .toggle-slider { background: rgba(124,58,237,0.25); border-color: var(--purple); }
+    input:checked + .toggle-slider::before { transform: translateX(20px); background: var(--purple-l); }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .admin-body { grid-template-columns: 1fr; }
+      .admin-sidebar { display: none; }
+      .admin-sidebar.mobile-open { display: block; position: fixed; inset: 60px 0 0; background: rgba(5,5,15,0.98); z-index: 50; overflow-y: auto; }
+    }
+  </style>
+</head>
+<body data-page="admin" style="background:var(--bg);">
+  <canvas id="canvas"></canvas>
+
+  <!-- LOGIN -->
+  <div id="login-screen" class="login-screen" style="position:relative;z-index:10;">
+    <div class="glass-card login-card" style="animation:fadeUp 0.6s ease both;">
+      <span class="login-lock">🔐</span>
+      <div class="login-logo">Admin</div>
+      <p class="login-subtitle">Ömer Yüksel — Yönetim Paneli</p>
+      <div class="form-group">
+        <label class="form-label" for="admin-pw">Şifre</label>
+        <input class="form-input" type="password" id="admin-pw" placeholder="••••••••" autocomplete="current-password"/>
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:0.5rem;" id="login-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        Giriş Yap
+      </button>
+      <div id="login-err" style="margin-top:0.75rem;color:#f87171;font-size:0.85rem;display:none;">Hatalı şifre!</div>
+    </div>
+  </div>
+
+  <!-- ADMIN LAYOUT -->
+  <div id="admin-layout" class="admin-layout" style="position:relative;z-index:10;">
+
+    <div class="admin-header">
+      <div class="admin-logo">⚙ Admin Panel</div>
+      <div class="admin-header-right">
+        <span class="admin-user">👤 Ömer Yüksel</span>
+        <a href="index.html" class="btn btn-ghost btn-sm">← Siteye Dön</a>
+        <button class="btn btn-danger btn-sm" id="logout-btn">Çıkış</button>
+      </div>
+    </div>
+
+    <div class="admin-body">
+      <!-- Sidebar -->
+      <aside class="admin-sidebar">
+        <div class="sidebar-label">Genel</div>
+        <button class="sidebar-btn active" data-panel="dashboard"><span>📊</span> Dashboard</button>
+        <button class="sidebar-btn" data-panel="projects"><span>📁</span> Projeler</button>
+        <div class="sidebar-label">Ayarlar</div>
+        <button class="sidebar-btn" data-panel="contact"><span>📬</span> İletişim Bilgileri</button>
+        <button class="sidebar-btn" data-panel="bio"><span>👤</span> Hakkımda</button>
+        <button class="sidebar-btn" data-panel="security"><span>🔒</span> Güvenlik</button>
+      </aside>
+
+      <!-- Content -->
+      <div class="admin-content">
+
+        <!-- DASHBOARD -->
+        <div class="panel active" id="panel-dashboard">
+          <div class="panel-title">Dashboard</div>
+          <p class="panel-subtitle">Sitenize genel bakış.</p>
+          <div class="stats-mini">
+            <div class="glass-card stat-mini-card">
+              <div class="stat-mini-num" id="d-projects">0</div>
+              <div class="stat-mini-label">Toplam Proje</div>
+            </div>
+            <div class="glass-card stat-mini-card">
+              <div class="stat-mini-num" id="d-featured">0</div>
+              <div class="stat-mini-label">Öne Çıkan</div>
+            </div>
+            <div class="glass-card stat-mini-card">
+              <div class="stat-mini-num" id="d-skills">0</div>
+              <div class="stat-mini-label">Beceri</div>
+            </div>
+          </div>
+          <div class="glass-card" style="padding:1.5rem;">
+            <h3 style="font-size:1rem;font-weight:700;margin-bottom:0.5rem;color:var(--cyan-l);">Hızlı Erişim</h3>
+            <p style="color:var(--text-muted);font-size:0.875rem;margin-bottom:1rem;">Yan menüden yönetmek istediğiniz bölümü seçin.</p>
+            <div style="display:flex;flex-wrap:wrap;gap:0.75rem;">
+              <button class="btn btn-primary btn-sm" onclick="switchPanel('projects')">+ Yeni Proje</button>
+              <button class="btn btn-cyan btn-sm" onclick="switchPanel('contact')">İletişim Güncelle</button>
+              <button class="btn btn-ghost btn-sm" onclick="switchPanel('bio')">Bio Güncelle</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROJECTS -->
+        <div class="panel" id="panel-projects">
+          <div class="add-btn-row">
+            <div>
+              <div class="panel-title">Projeler</div>
+              <p class="panel-subtitle">Portföyündeki projeleri yönet.</p>
+            </div>
+            <button class="btn btn-primary" id="open-add-project">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Yeni Proje Ekle
+            </button>
+          </div>
+          <div class="projects-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Proje Adı</th>
+                  <th>Kategori</th>
+                  <th>Etiketler</th>
+                  <th>Yıl</th>
+                  <th>Öne Çıkan</th>
+                  <th>İşlemler</th>
+                </tr>
+              </thead>
+              <tbody id="projects-tbody">
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- CONTACT -->
+        <div class="panel" id="panel-contact">
+          <div class="panel-title">İletişim Bilgileri</div>
+          <p class="panel-subtitle">İletişim sayfasında gösterilen bilgileri düzenle.</p>
+          <div class="contact-admin glass-card" style="padding:2rem;">
+            <div class="form-group">
+              <label class="form-label" for="a-email">E-posta</label>
+              <input class="form-input" type="email" id="a-email" placeholder="omer@example.com"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="a-phone">Telefon</label>
+              <input class="form-input" type="text" id="a-phone" placeholder="+90 5xx xxx xx xx"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="a-location">Konum</label>
+              <input class="form-input" type="text" id="a-location" placeholder="Eskişehir, Türkiye"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="a-github">GitHub URL</label>
+              <input class="form-input" type="url" id="a-github" placeholder="https://github.com/kullanici"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="a-linkedin">LinkedIn URL</label>
+              <input class="form-input" type="url" id="a-linkedin" placeholder="https://linkedin.com/in/kullanici"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="a-twitter">Twitter URL</label>
+              <input class="form-input" type="url" id="a-twitter" placeholder="https://twitter.com/kullanici"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Müsaitlik Durumu</label>
+              <div class="toggle-wrap">
+                <label class="toggle">
+                  <input type="checkbox" id="a-available"/>
+                  <span class="toggle-slider"></span>
+                </label>
+                <span style="font-size:0.875rem;color:var(--text-muted);">Yeni projelere müsaitim</span>
+              </div>
+            </div>
+            <button class="btn btn-primary" id="save-contact">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Kaydet
+            </button>
+          </div>
+        </div>
+
+        <!-- BIO -->
+        <div class="panel" id="panel-bio">
+          <div class="panel-title">Hakkımda</div>
+          <p class="panel-subtitle">Profil bilgilerini ve becerilerini güncelle.</p>
+          <div class="glass-card" style="padding:2rem;max-width:650px;">
+            <div class="form-group">
+              <label class="form-label" for="a-headline">Başlık / Unvan</label>
+              <input class="form-input" type="text" id="a-headline" placeholder="Frontend Developer & UI Enthusiast"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="a-bio">Biyografi</label>
+              <textarea class="form-textarea" id="a-bio" rows="5"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="a-exp">Deneyim Süresi</label>
+              <input class="form-input" type="text" id="a-exp" placeholder="2+ Yıl"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="a-projcount">Proje Sayısı (gösterim)</label>
+              <input class="form-input" type="text" id="a-projcount" placeholder="15+"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="a-skills">Beceriler <span style="color:var(--text-dim);font-weight:400;">(virgülle ayır)</span></label>
+              <input class="form-input" type="text" id="a-skills" placeholder="HTML5, CSS3, JavaScript, React, Git"/>
+            </div>
+            <button class="btn btn-primary" id="save-bio">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Kaydet
+            </button>
+          </div>
+        </div>
+
+        <!-- SECURITY -->
+        <div class="panel" id="panel-security">
+          <div class="panel-title">Güvenlik</div>
+          <p class="panel-subtitle">Admin şifreni değiştir.</p>
+          <div class="glass-card pw-card" style="padding:2rem;">
+            <div class="form-group">
+              <label class="form-label" for="a-pw-cur">Mevcut Şifre</label>
+              <input class="form-input" type="password" id="a-pw-cur" placeholder="••••••••"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="a-pw-new">Yeni Şifre</label>
+              <input class="form-input" type="password" id="a-pw-new" placeholder="••••••••"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="a-pw-conf">Yeni Şifre (Tekrar)</label>
+              <input class="form-input" type="password" id="a-pw-conf" placeholder="••••••••"/>
+            </div>
+            <button class="btn btn-primary" id="change-pw">Şifreyi Değiştir</button>
+          </div>
+        </div>
+
+      </div><!-- /admin-content -->
+    </div><!-- /admin-body -->
+  </div><!-- /admin-layout -->
+
+  <!-- PROJECT MODAL -->
+  <div class="modal-overlay" id="project-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title" id="modal-title">Yeni Proje Ekle</div>
+        <button class="modal-close" id="close-modal">✕</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="p-title">Proje Adı *</label>
+        <input class="form-input" type="text" id="p-title" placeholder="Harika Proje"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="p-desc">Açıklama *</label>
+        <textarea class="form-textarea" id="p-desc" rows="3" placeholder="Projen hakkında kısa açıklama..."></textarea>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div class="form-group">
+          <label class="form-label" for="p-cat">Kategori</label>
+          <select class="form-select" id="p-cat">
+            <option value="web">Web</option>
+            <option value="app">Uygulama</option>
+            <option value="design">Tasarım</option>
+            <option value="other">Diğer</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="p-year">Yıl</label>
+          <input class="form-input" type="text" id="p-year" placeholder="2024"/>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div class="form-group">
+          <label class="form-label" for="p-color">Renk Teması</label>
+          <select class="form-select" id="p-color">
+            <option value="purple">Mor</option>
+            <option value="cyan">Cyan</option>
+            <option value="pink">Pembe</option>
+            <option value="green">Yeşil</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="p-emoji">Emoji</label>
+          <input class="form-input" type="text" id="p-emoji" placeholder="🚀"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="p-tags">Etiketler <span style="color:var(--text-dim);font-weight:400;">(virgülle ayır)</span></label>
+        <input class="form-input" type="text" id="p-tags" placeholder="React, TypeScript, CSS"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="p-github">GitHub URL</label>
+        <input class="form-input" type="url" id="p-github" placeholder="https://github.com/..."/>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="p-demo">Demo URL</label>
+        <input class="form-input" type="url" id="p-demo" placeholder="https://..."/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Öne Çıkan</label>
+        <div class="toggle-wrap">
+          <label class="toggle">
+            <input type="checkbox" id="p-featured"/>
+            <span class="toggle-slider"></span>
+          </label>
+          <span style="font-size:0.875rem;color:var(--text-muted);">Bu projeyi öne çıkar (⭐ Featured)</span>
+        </div>
+      </div>
+      <input type="hidden" id="p-edit-id" value=""/>
+      <div style="display:flex;gap:0.75rem;margin-top:0.5rem;">
+        <button class="btn btn-primary" id="save-project" style="flex:1;justify-content:center;">Kaydet</button>
+        <button class="btn btn-ghost" id="cancel-project">İptal</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    // ── XSS: Kullanıcı verisini güvenli hale getir ──
+    function esc(str) {
+      const d = document.createElement('div');
+      d.textContent = String(str || '');
+      return d.innerHTML;
+    }
+
+    // ── URL Sanitize ──
+    function safeUrl(url) {
+      try {
+        const u = new URL(url);
+        return (u.protocol === 'http:' || u.protocol === 'https:') ? url : '#';
+      } catch { return '#'; }
+    }
+    function checkAuth() {
+      if (Storage.isAdminLogged()) {
+        showAdminLayout();
+      }
+    }
+
+    function showAdminLayout() {
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('admin-layout').style.display = 'block';
+      loadDashboard();
+      loadContactForm();
+      loadBioForm();
+      renderProjectsTable();
+    }
+
+    document.getElementById('login-btn').addEventListener('click', () => {
+      const errEl = document.getElementById('login-err');
+      const loginBtn = document.getElementById('login-btn');
+
+      // Brute-force kilidi kontrol et
+      if (Storage.isLoginLocked()) {
+        const secs = Storage.getLockRemainingSeconds();
+        const mins = Math.ceil(secs / 60);
+        errEl.textContent = `Çok fazla yanlış deneme! ${mins} dakika sonra tekrar dene.`;
+        errEl.style.display = 'block';
+        return;
+      }
+
+      const pw = document.getElementById('admin-pw').value;
+      if (pw === Storage.getAdminPw()) {
+        Storage.setAdminLogged(true);
+        Storage.resetLoginAttempts();
+        errEl.style.display = 'none';
+        showAdminLayout();
+      } else {
+        const attempts = Storage.incrementLoginAttempts();
+        const remaining = 5 - attempts;
+        if (Storage.isLoginLocked()) {
+          errEl.textContent = 'Hesap 15 dakika kilitlendi! Çok fazla yanlış deneme.';
+          loginBtn.disabled = true;
+          loginBtn.style.opacity = '0.5';
+        } else {
+          errEl.textContent = `Hatalı şifre! ${remaining} deneme hakkın kaldı.`;
+        }
+        errEl.style.display = 'block';
+        document.getElementById('admin-pw').value = '';
+      }
+    });
+
+    document.getElementById('admin-pw').addEventListener('keydown', e => {
+      if (e.key === 'Enter') document.getElementById('login-btn').click();
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      Storage.setAdminLogged(false);
+      location.reload();
+    });
+
+    // ── Panel switching ──
+    function switchPanel(id) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('panel-' + id)?.classList.add('active');
+      document.querySelector(`[data-panel="${id}"]`)?.classList.add('active');
+    }
+
+    document.querySelectorAll('.sidebar-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchPanel(btn.dataset.panel));
+    });
+
+    // ── Dashboard ──
+    function loadDashboard() {
+      const projects = Storage.getProjects();
+      const bio = Storage.getBio();
+      document.getElementById('d-projects').textContent = projects.length;
+      document.getElementById('d-featured').textContent = projects.filter(p => p.featured).length;
+      document.getElementById('d-skills').textContent = bio.skills?.length || 0;
+    }
+
+    // ── Projects table ──
+    function renderProjectsTable() {
+      const projects = Storage.getProjects();
+      const tbody = document.getElementById('projects-tbody');
+      if (!projects.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--text-muted);">Henüz proje yok. Yukarıdan ekleyin.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = projects.map(p => `
+        <tr>
+          <td class="td-title">${esc(p.emoji || '💻')} ${esc(p.title)}</td>
+          <td class="td-muted">${esc(p.category || 'web')}</td>
+          <td><div style="display:flex;flex-wrap:wrap;gap:0.25rem;">${(p.tags||[]).slice(0,3).map(t => `<span class="tag tag-purple">${esc(t)}</span>`).join('')}</div></td>
+          <td class="td-muted">${esc(p.year || '—')}</td>
+          <td>${p.featured ? '<span class="badge-feat">⭐ Evet</span>' : '<span style="color:var(--text-dim);font-size:0.8rem;">—</span>'}</td>
+          <td>
+            <div class="action-btns">
+              <button class="btn btn-ghost btn-sm" onclick="editProject(${p.id})">✏️ Düzenle</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteProject(${p.id})">🗑 Sil</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // ── Add project modal ──
+    function openModal(mode = 'add', data = null) {
+      const modal = document.getElementById('project-modal');
+      const title = document.getElementById('modal-title');
+      title.textContent = mode === 'add' ? 'Yeni Proje Ekle' : 'Projeyi Düzenle';
+      clearProjectForm();
+      if (data) fillProjectForm(data);
+      modal.classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('project-modal').classList.remove('open');
+      clearProjectForm();
+    }
+
+    function clearProjectForm() {
+      ['p-title','p-desc','p-year','p-github','p-demo','p-emoji','p-edit-id'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      document.getElementById('p-cat').value = 'web';
+      document.getElementById('p-color').value = 'purple';
+      document.getElementById('p-tags').value = '';
+      document.getElementById('p-featured').checked = false;
+    }
+
+    function fillProjectForm(p) {
+      document.getElementById('p-title').value = p.title || '';
+      document.getElementById('p-desc').value = p.description || '';
+      document.getElementById('p-cat').value = p.category || 'web';
+      document.getElementById('p-year').value = p.year || '';
+      document.getElementById('p-color').value = p.color || 'purple';
+      document.getElementById('p-emoji').value = p.emoji || '';
+      document.getElementById('p-tags').value = (p.tags || []).join(', ');
+      document.getElementById('p-github').value = p.github || '';
+      document.getElementById('p-demo').value = p.demo || '';
+      document.getElementById('p-featured').checked = !!p.featured;
+      document.getElementById('p-edit-id').value = p.id;
+    }
+
+    document.getElementById('open-add-project').addEventListener('click', () => openModal('add'));
+    document.getElementById('close-modal').addEventListener('click', closeModal);
+    document.getElementById('cancel-project').addEventListener('click', closeModal);
+    document.getElementById('project-modal').addEventListener('click', e => {
+      if (e.target === document.getElementById('project-modal')) closeModal();
+    });
+
+    document.getElementById('save-project').addEventListener('click', () => {
+      const title = document.getElementById('p-title').value.trim();
+      const desc = document.getElementById('p-desc').value.trim();
+      if (!title || !desc) { showToast('Proje adı ve açıklama zorunlu!', 'error'); return; }
+
+      const editId = document.getElementById('p-edit-id').value;
+      const projects = Storage.getProjects();
+
+      const projectData = {
+        id: editId ? parseInt(editId) : Date.now(),
+        title,
+        description: desc,
+        category: document.getElementById('p-cat').value,
+        year: document.getElementById('p-year').value || new Date().getFullYear().toString(),
+        color: document.getElementById('p-color').value,
+        emoji: document.getElementById('p-emoji').value || '💻',
+        tags: document.getElementById('p-tags').value.split(',').map(t => t.trim()).filter(Boolean),
+        github: document.getElementById('p-github').value.trim(),
+        demo: document.getElementById('p-demo').value.trim(),
+        featured: document.getElementById('p-featured').checked
+      };
+
+      if (editId) {
+        const idx = projects.findIndex(p => p.id === parseInt(editId));
+        if (idx !== -1) projects[idx] = projectData;
+        showToast('Proje güncellendi! ✅', 'success');
+      } else {
+        projects.push(projectData);
+        showToast('Yeni proje eklendi! 🎉', 'success');
+      }
+
+      Storage.saveProjects(projects);
+      renderProjectsTable();
+      loadDashboard();
+      closeModal();
+    });
+
+    function editProject(id) {
+      const p = Storage.getProjects().find(p => p.id === id);
+      if (p) openModal('edit', p);
+    }
+
+    function deleteProject(id) {
+      if (!confirm('Bu projeyi silmek istediğinden emin misin?')) return;
+      const projects = Storage.getProjects().filter(p => p.id !== id);
+      Storage.saveProjects(projects);
+      renderProjectsTable();
+      loadDashboard();
+      showToast('Proje silindi.', 'info');
+    }
+
+    // ── Contact ──
+    function loadContactForm() {
+      const c = Storage.getContact();
+      document.getElementById('a-email').value = c.email || '';
+      document.getElementById('a-phone').value = c.phone || '';
+      document.getElementById('a-location').value = c.location || '';
+      document.getElementById('a-github').value = c.github || '';
+      document.getElementById('a-linkedin').value = c.linkedin || '';
+      document.getElementById('a-twitter').value = c.twitter || '';
+      document.getElementById('a-available').checked = !!c.available;
+    }
+
+    document.getElementById('save-contact').addEventListener('click', () => {
+      Storage.saveContact({
+        email: document.getElementById('a-email').value.trim(),
+        phone: document.getElementById('a-phone').value.trim(),
+        location: document.getElementById('a-location').value.trim(),
+        github: document.getElementById('a-github').value.trim(),
+        linkedin: document.getElementById('a-linkedin').value.trim(),
+        twitter: document.getElementById('a-twitter').value.trim(),
+        available: document.getElementById('a-available').checked
+      });
+      showToast('İletişim bilgileri kaydedildi! ✅', 'success');
+    });
+
+    // ── Bio ──
+    function loadBioForm() {
+      const b = Storage.getBio();
+      document.getElementById('a-headline').value = b.headline || '';
+      document.getElementById('a-bio').value = b.bio || '';
+      document.getElementById('a-exp').value = b.experience || '';
+      document.getElementById('a-projcount').value = b.projects_count || '';
+      document.getElementById('a-skills').value = (b.skills || []).join(', ');
+    }
+
+    document.getElementById('save-bio').addEventListener('click', () => {
+      const bio = Storage.getBio();
+      bio.headline = document.getElementById('a-headline').value.trim();
+      bio.bio = document.getElementById('a-bio').value.trim();
+      bio.experience = document.getElementById('a-exp').value.trim();
+      bio.projects_count = document.getElementById('a-projcount').value.trim();
+      bio.skills = document.getElementById('a-skills').value.split(',').map(s => s.trim()).filter(Boolean);
+      Storage.saveBio(bio);
+      showToast('Hakkımda bilgileri kaydedildi! ✅', 'success');
+    });
+
+    // ── Password ──
+    document.getElementById('change-pw').addEventListener('click', () => {
+      const cur = document.getElementById('a-pw-cur').value;
+      const nw = document.getElementById('a-pw-new').value;
+      const conf = document.getElementById('a-pw-conf').value;
+      if (cur !== Storage.getAdminPw()) { showToast('Mevcut şifre yanlış!', 'error'); return; }
+      if (nw.length < 6) { showToast('Yeni şifre en az 6 karakter olmalı!', 'error'); return; }
+      if (nw !== conf) { showToast('Şifreler eşleşmiyor!', 'error'); return; }
+      Storage.saveAdminPw(nw);
+      showToast('Şifre değiştirildi! 🔒', 'success');
+      ['a-pw-cur','a-pw-new','a-pw-conf'].forEach(id => { document.getElementById(id).value = ''; });
+    });
+
+    // Init
+    checkAuth();
+  </script>
+</body>
+</html>
